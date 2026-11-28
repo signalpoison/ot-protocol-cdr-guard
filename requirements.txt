@@ -1,0 +1,5 @@
+PyYAML>=6.0
+asyncua>=2.1
+pypdfium2>=5.0
+Pillow>=11
+streamlit>=1.50

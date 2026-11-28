@@ -1,0 +1,37 @@
+guard_id: IDMZ-L35-GUARD-01
+
+modbus:
+  allowed_unit_ids: [1]
+  allowed_function_codes: [1, 2, 3, 4]   # read only
+  # Zero based wire addresses. Address 0 is holding register 40001.
+  # A read is allowed only if every address it asks for is listed here.
+  allowed_ranges:
+    3: [[0, 2]]
+  registers:
+    - {tag: turbine_rpm,    unit: 1, function: 3, address: 0, type: uint16,  min: 0,   max: 3600}
+    - {tag: bearing_temp_c, unit: 1, function: 3, address: 1, type: float32, min: -20, max: 150}
+
+opcua:
+  nodes:
+    - {tag: line_pressure_bar, node_id: "ns=2;s=LinePressure", min: 0, max: 25}
+
+files:
+  max_input_bytes: 20971520          # 20 MB per transferred file
+  max_archive_depth: 2               # outer zip plus one nested zip
+  max_members: 50                    # across all nesting levels
+  max_total_uncompressed: 52428800   # 50 MB across all nesting levels
+  max_ratio: 100                     # compression ratio per member
+  ratio_check_min_bytes: 1048576     # small files are exempt from the ratio test
+  max_csv_rows: 100000
+  max_pdf_pages: 30
+  pdf_render_scale: 1.5
+  max_pdf_page_pixels: 12000000
+  worker_timeout_seconds: 60
+  worker_memory_mb: 1024             # enforced on Linux only
+  full_cdr_extensions: [.csv, .json, .txt, .pdf, .zip]
+  hash_allow_extensions: [.acd, .zap16]
+  # SHA-256 of vendor files approved through change control. Anything else is dropped.
+  approved_sha256: []
+
+delivery:
+  max_buffer_rows: 10000
