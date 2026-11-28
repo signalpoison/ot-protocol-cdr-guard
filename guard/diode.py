@@ -45,7 +45,7 @@ class Sender:
         try:
             self.send(TELEMETRY, json.dumps(body).encode())
         except OSError as exc:  # link unavailable: report it, never break the OT side read
-            audit.emit("LINK_SEND_FAILED", "VALUE_LOST", "HIGH", tag=tag, reason=str(exc))
+            audit.emit("ot", "LINK_SEND_FAILED", "VALUE_LOST", "HIGH", tag=tag, reason=str(exc))
 
 
 class Reassembler:

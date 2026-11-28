@@ -14,6 +14,8 @@ from .cdr.worker import run_isolated
 from .policy import data_dir, load_policy
 from .telemetry import Buffer, Rejected, rebuild
 
+audit_event = audit.writer("idmz")
+
 
 def folders() -> dict[str, Path]:
     base = data_dir() / "idmz"
@@ -53,7 +55,7 @@ def handle_file(path: Path, policy: dict) -> dict:
         write_atomic(dirs["quarantine"] / path.name, data)
     write_atomic(dirs["receipts"] / (path.name + ".json"), json.dumps(receipt, indent=2).encode())
     severity = {"RELEASED": "INFO", "RELEASED_WITH_REMOVALS": "WARNING", "BLOCKED": "HIGH"}[verdict]
-    audit.emit("FILE_CDR", verdict, severity, stored_as=path.name, **receipt)
+    audit_event("FILE_CDR", verdict, severity, stored_as=path.name, **receipt)
     path.unlink()
     return receipt
 
@@ -66,7 +68,7 @@ def file_loop(policy: dict):
                 try:
                     handle_file(path, policy)
                 except Exception as exc:  # keep the pipeline alive; the file stays in the inbox
-                    audit.emit("FILE_PIPELINE_ERROR", "RETRY", "HIGH", file=path.name, reason=repr(exc))
+                    audit_event("FILE_PIPELINE_ERROR", "RETRY", "HIGH", file=path.name, reason=repr(exc))
         time.sleep(0.5)
 
 
@@ -94,10 +96,10 @@ def delivery_loop(db_path: Path, max_rows: int, url: str):
         if waiting:
             sent = deliver(buffer, url)
             if not sent and link_up:
-                audit.emit("IT_RECEIVER_DOWN", "BUFFERING", "WARNING", waiting=waiting)
+                audit_event("IT_RECEIVER_DOWN", "BUFFERING", "WARNING", waiting=waiting)
                 link_up = False
             elif sent and not link_up:
-                audit.emit("IT_RECEIVER_BACK", "REPLAYING", waiting=waiting)
+                audit_event("IT_RECEIVER_BACK", "REPLAYING", waiting=waiting)
                 link_up = True
         time.sleep(0.2 if link_up else 2)
 
@@ -110,12 +112,12 @@ def accept(kind: int, name: str, payload: bytes, dirs: dict, buffer: Buffer, pol
     try:
         record = rebuild(payload, policy)
     except Rejected as exc:
-        audit.emit("TELEMETRY_REJECTED", "DROPPED", "HIGH", reason=str(exc)[:200])
+        audit_event("TELEMETRY_REJECTED", "DROPPED", "HIGH", reason=str(exc)[:200])
         return
     dropped = buffer.add(record)
-    audit.emit("TELEMETRY_REBUILT", "BUFFERED", **record)
+    audit_event("TELEMETRY_REBUILT", "BUFFERED", **record)
     if dropped:
-        audit.emit("BUFFER_FULL", "OLDEST_DISCARDED", "HIGH", rows=dropped)
+        audit_event("BUFFER_FULL", "OLDEST_DISCARDED", "HIGH", rows=dropped)
 
 
 def main():
@@ -132,7 +134,7 @@ def main():
     assembler = diode.Reassembler(policy["files"]["max_input_bytes"])
     threading.Thread(target=file_loop, args=(policy,), daemon=True).start()
     threading.Thread(target=delivery_loop, args=(db_path, max_rows, url), daemon=True).start()
-    audit.emit("RX_STARTED", "LISTENING")
+    audit_event("RX_STARTED", "LISTENING")
 
     while True:
         try:
@@ -143,9 +145,9 @@ def main():
             try:
                 accept(*done, dirs, buffer, policy)
             except Exception as exc:  # one bad object must never stop the link reader
-                audit.emit("LINK_OBJECT_ERROR", "DROPPED", "HIGH", reason=repr(exc))
+                audit_event("LINK_OBJECT_ERROR", "DROPPED", "HIGH", reason=repr(exc))
         for name, got, total in assembler.expire():
-            audit.emit("TRANSFER_INCOMPLETE", "DISCARDED", "HIGH", file=name, received=got, expected=total)
+            audit_event("TRANSFER_INCOMPLETE", "DISCARDED", "HIGH", file=name, received=got, expected=total)
 
 
 if __name__ == "__main__":

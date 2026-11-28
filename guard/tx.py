@@ -11,6 +11,8 @@ from . import audit, diode
 from .modbus import ModbusGate
 from .policy import data_dir, load_policy
 
+audit_event = audit.writer("ot")
+
 
 async def watch_drop_folder(sender: diode.Sender, policy: dict):
     drop = data_dir() / "ot" / "drop"
@@ -29,15 +31,15 @@ async def watch_drop_folder(sender: diode.Sender, policy: dict):
                     seen[path.name] = state
                     continue
                 if stat.st_size > policy["files"]["max_input_bytes"]:
-                    audit.emit("FILE_TOO_LARGE", "NOT_SENT", "HIGH", file=path.name, size=stat.st_size)
+                    audit_event("FILE_TOO_LARGE", "NOT_SENT", "HIGH", file=path.name, size=stat.st_size)
                 else:
                     payload = path.read_bytes()
                     await asyncio.to_thread(sender.send, diode.FILE, payload, path.name)
-                    audit.emit("FILE_SENT_ACROSS_LINK", "SENT", file=path.name, size=len(payload))
+                    audit_event("FILE_SENT_ACROSS_LINK", "SENT", file=path.name, size=len(payload))
                 shutil.move(str(path), str(sent / f"{time.time_ns()}_{path.name}"))
                 seen.pop(path.name, None)
             except OSError as exc:
-                audit.emit("FILE_READ_ERROR", "RETRY", "MEDIUM", file=path.name, reason=str(exc))
+                audit_event("FILE_READ_ERROR", "RETRY", "MEDIUM", file=path.name, reason=str(exc))
         await asyncio.sleep(1)
 
 
@@ -72,14 +74,14 @@ async def collect_opcua(sender: diode.Sender, policy: dict, url: str):
                     handler.tags[node.nodeid.to_string()] = spec["tag"]
                     nodes.append(node)
                 await subscription.subscribe_data_change(nodes)
-                audit.emit("OPCUA_SUBSCRIBED", "CONNECTED", nodes=len(nodes))
+                audit_event("OPCUA_SUBSCRIBED", "CONNECTED", nodes=len(nodes))
                 while True:
                     await asyncio.sleep(3)
                     await client.check_connection()
         except asyncio.CancelledError:
             raise
         except Exception as exc:  # reconnect on any transport or server error
-            audit.emit("OPCUA_ERROR", "RECONNECTING", "MEDIUM", reason=repr(exc))
+            audit_event("OPCUA_ERROR", "RECONNECTING", "MEDIUM", reason=repr(exc))
             await asyncio.sleep(3)
 
 
@@ -101,7 +103,7 @@ async def main():
                       int(os.environ.get("PLC_PORT", "5021")), sender.send_telemetry)
     server = await asyncio.start_server(gate.handle, os.environ.get("GATE_BIND", "127.0.0.1"),
                                         int(os.environ.get("GATE_PORT", "5020")))
-    audit.emit("TX_STARTED", "LISTENING")
+    audit_event("TX_STARTED", "LISTENING")
     tasks = [server.serve_forever(), watch_drop_folder(sender, policy)]
     if os.environ.get("OPCUA_URL"):
         tasks.append(collect_opcua(sender, policy, os.environ["OPCUA_URL"]))

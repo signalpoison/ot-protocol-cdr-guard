@@ -1,5 +1,6 @@
 # Demo layout. Docker networks separate the zones but do NOT enforce one way traffic.
-# All services share one volume so the dashboard can read results.
+# Each zone has its own volume. No volume is shared between the OT side and the IT side.
+# Only the dashboard (a demo viewer) mounts all of them, read only.
 x-app: &app
   build: .
   image: ot-cdr-guard:demo
@@ -27,7 +28,7 @@ services:
       RX_HOST: rx
       OPCUA_URL: "opc.tcp://mock-opcua:4840/demo/"
       POLL_SECONDS: "2"
-    volumes: [data:/data]
+    volumes: [ot-data:/data/ot]
     depends_on: [mock-plc, mock-opcua, rx]
     networks: [ot, link]
 
@@ -37,20 +38,20 @@ services:
     environment:
       RX_BIND: 0.0.0.0
       IT_URL: http://it-receiver:8088/telemetry
-    volumes: [data:/data]
+    volumes: [guard-data:/data/idmz]
     networks: [link, it]
 
   it-receiver:
     <<: *app
     command: python -m sim.it_receiver
     environment: {IT_BIND: 0.0.0.0}
-    volumes: [data:/data]
+    volumes: [it-data:/data/it]
     networks: [it]
 
   dashboard:
     <<: *app
     command: streamlit run dashboard/app.py --server.address=0.0.0.0 --server.headless=true --browser.gatherUsageStats=false
-    volumes: [data:/data:ro]
+    volumes: [ot-data:/data/ot:ro, guard-data:/data/idmz:ro, it-data:/data/it:ro]
     ports: ["127.0.0.1:8501:8501"]
     networks: [ui]
 
@@ -60,9 +61,9 @@ services:
     restart: "no"
     profiles: [demo]
     environment: {GATE_HOST: tx, PLC_HOST: mock-plc}
-    volumes: [data:/data]
+    volumes: [ot-data:/data/ot]
     depends_on: [tx]
     networks: [ot]
 
 networks: {ot: {}, link: {}, it: {}, ui: {}}
-volumes: {data: {}}
+volumes: {ot-data: {}, guard-data: {}, it-data: {}}

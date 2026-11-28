@@ -11,6 +11,8 @@ from datetime import datetime, timezone
 
 from . import audit
 
+audit_event = audit.writer("ot")
+
 ILLEGAL_FUNCTION, ILLEGAL_ADDRESS, ILLEGAL_VALUE, TARGET_FAILED = 1, 2, 3, 0x0B
 MAX_QUANTITY = {1: 2000, 2: 2000, 3: 125, 4: 125}
 
@@ -107,7 +109,7 @@ class ModbusGate:
             except (asyncio.IncompleteReadError, ConnectionError, TimeoutError):
                 pass
             except ProtocolError as exc:
-                audit.emit("MODBUS_MALFORMED_FRAME", "CONNECTION_CLOSED", "HIGH", peer=str(peer), reason=str(exc))
+                audit_event("MODBUS_MALFORMED_FRAME", "CONNECTION_CLOSED", "HIGH", peer=str(peer), reason=str(exc))
             finally:
                 writer.close()
 
@@ -117,8 +119,8 @@ class ModbusGate:
         if verdict[0] is not None:
             code, reason = verdict
             severity = "CRITICAL" if code == ILLEGAL_FUNCTION else "HIGH"
-            audit.emit("MODBUS_REQUEST_BLOCKED", "BLOCKED", severity, peer=str(peer), unit=unit,
-                       function_code=function, reason=reason)
+            audit_event("MODBUS_REQUEST_BLOCKED", "BLOCKED", severity, peer=str(peer), unit=unit,
+                        function_code=function, reason=reason)
             return bytes([(function | 0x80) & 0xFF, code])
         _, function, address, quantity = verdict
         try:
@@ -127,7 +129,7 @@ class ModbusGate:
                 return bytes([function | 0x80, reply[1]])
             data = check_response(function, quantity, reply)
         except (OSError, TimeoutError, asyncio.IncompleteReadError, ProtocolError) as exc:
-            audit.emit("MODBUS_PLC_ERROR", "REQUEST_FAILED", "MEDIUM", reason=repr(exc))
+            audit_event("MODBUS_PLC_ERROR", "REQUEST_FAILED", "MEDIUM", reason=repr(exc))
             return bytes([function | 0x80, TARGET_FAILED])
         stamp = datetime.now(timezone.utc).isoformat()
         for tag, value in decode_registers(self.policy, unit, function, address, data):

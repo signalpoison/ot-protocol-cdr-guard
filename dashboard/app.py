@@ -9,6 +9,7 @@ import pandas as pd
 import streamlit as st
 
 DATA = Path(os.environ.get("GUARD_DATA", "data"))
+ZONE_NAMES = {"ot": "OT", "idmz": "IT guard"}
 st.set_page_config(page_title="OT to IT CDR Guard", layout="wide")
 
 
@@ -48,7 +49,9 @@ def preview(name: str, data: bytes):
 
 @st.fragment(run_every=3)
 def live():
-    events = lines(DATA / "audit" / "events.jsonl")
+    # Demo viewer only: it reads each side's own log and merges them on screen.
+    events = sorted((e for zone in ("ot", "idmz") for e in lines(DATA / zone / "audit" / "events.jsonl")),
+                    key=lambda e: e["timestamp"])
     delivered = lines(DATA / "it" / "telemetry.jsonl")
     receipts = sorted((DATA / "idmz" / "receipts").glob("*.json"))
     files = [json.loads(p.read_text(encoding="utf-8")) | {"stored": p.name[:-5]} for p in receipts]
@@ -99,11 +102,13 @@ def live():
                 st.line_chart(group, x="timestamp", y="value", height=180)
     with event_tab:
         alerts = [e for e in events if e["severity"] != "INFO" and e["event_type"] != "FILE_CDR"]
-        st.dataframe(pd.DataFrame([{"time": e["timestamp"][11:19] + " UTC", "severity": e["severity"],
-                                    "event": e["event_type"], "details": json.dumps(e["details"])}
+        st.dataframe(pd.DataFrame([{"time": e["timestamp"][11:19] + " UTC", "zone": ZONE_NAMES.get(e["zone"], e["zone"]),
+                                    "severity": e["severity"], "event": e["event_type"], "details": json.dumps(e["details"])}
                                    for e in reversed(alerts[-100:])]), hide_index=True, width="stretch")
 
 
 st.title("OT to IT Protocol Break and CDR Guard")
 st.caption("Proof of concept. The one way link is simulated in software. It is not a hardware data diode.")
+st.caption("Demo viewer: it reads the OT, guard and IT folders so you can compare them. "
+           "A real deployment would not have one screen with access to both sides.")
 live()
