@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1764" viewBox="0 0 380 882" role="img"><title>Application data flow</title><desc>OT data and files pass through modbus.py, tx.py and diode.py over a simulated one way link to rx.py. Telemetry is checked, buffered and delivered to the IT receiver. Cleaned files stay on the guard. The dashboard reads all data folders.</desc><defs><marker id="h" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#444441" stroke-width="1.5"/></marker></defs><style>text{font-family:Arial,'Liberation Sans',sans-serif}.th{font-size:14px;font-weight:bold}.ts{font-size:12px}
+.code rect{fill:#E1F5EE;stroke:#0F6E56}.code text{fill:#04342C}.sim rect{fill:#F1EFE8;stroke:#5F5E5A}.sim text{fill:#2C2C2A}
+.data rect{fill:#FAEEDA;stroke:#854F0B}.data text{fill:#412402}.plain rect{fill:#FFFFFF;stroke:#5F5E5A}.plain text{fill:#2C2C2A}
+.zone{fill:none;stroke:#888780;stroke-dasharray:4 4}.zl{fill:#2C2C2A}
+.a{stroke:#444441;stroke-width:1.3;fill:none;marker-end:url(#h)}.both{marker-start:url(#h)}.d{stroke-dasharray:4 4}</style><rect width="380" height="882" fill="#FFFFFF"/><rect class="zone" x="20" y="8" width="342" height="258" rx="12"/><text class="th zl" x="31" y="28" text-anchor="start">OT zone</text>
+<g class="sim"><rect x="31" y="40" width="100" height="52" rx="8"/><text class="th" x="81.0" y="57.0" text-anchor="middle" dominant-baseline="central">PLC</text><text class="ts" x="81.0" y="77.0" text-anchor="middle" dominant-baseline="central">mock_plc.py</text></g>
+<g class="sim"><rect x="141" y="40" width="100" height="52" rx="8"/><text class="th" x="191.0" y="57.0" text-anchor="middle" dominant-baseline="central">OPC UA</text><text class="ts" x="191.0" y="77.0" text-anchor="middle" dominant-baseline="central">mock_opcua.py</text></g>
+<g class="sim"><rect x="251" y="40" width="100" height="52" rx="8"/><text class="th" x="301.0" y="57.0" text-anchor="middle" dominant-baseline="central">Files</text><text class="ts" x="301.0" y="77.0" text-anchor="middle" dominant-baseline="central">scenarios.py</text></g>
+<line class="a both" x1="81" y1="92" x2="81" y2="118"/>
+<line class="a " x1="191" y1="92" x2="191" y2="118"/>
+<line class="a " x1="301" y1="92" x2="301" y2="118"/>
+<g class="code"><rect x="31" y="120" width="100" height="52" rx="8"/><text class="th" x="81.0" y="137.0" text-anchor="middle" dominant-baseline="central">modbus.py</text><text class="ts" x="81.0" y="157.0" text-anchor="middle" dominant-baseline="central">Read gate</text></g>
+<g class="code"><rect x="141" y="120" width="210" height="52" rx="8"/><text class="th" x="246.0" y="137.0" text-anchor="middle" dominant-baseline="central">tx.py</text><text class="ts" x="246.0" y="157.0" text-anchor="middle" dominant-baseline="central">OPC UA and file watch</text></g>
+<line class="a " x1="81" y1="172" x2="81" y2="198"/>
+<line class="a " x1="181" y1="172" x2="181" y2="198"/>
+<line class="a d" x1="296" y1="172" x2="296" y2="198"/>
+<g class="code"><rect x="31" y="200" width="190" height="52" rx="8"/><text class="th" x="126.0" y="217.0" text-anchor="middle" dominant-baseline="central">diode.py</text><text class="ts" x="126.0" y="237.0" text-anchor="middle" dominant-baseline="central">Packs and sends</text></g>
+<g class="data"><rect x="241" y="200" width="110" height="52" rx="8"/><text class="th" x="296.0" y="217.0" text-anchor="middle" dominant-baseline="central">OT log</text><text class="ts" x="296.0" y="237.0" text-anchor="middle" dominant-baseline="central">data/ot/</text></g>
+<line class="a " x1="181" y1="252" x2="181" y2="284"/>
+<g class="plain"><rect x="81" y="286" width="200" height="48" rx="8"/><text class="th" x="181.0" y="301.0" text-anchor="middle" dominant-baseline="central">One way link</text><text class="ts" x="181.0" y="321.0" text-anchor="middle" dominant-baseline="central">UDP 9999, simulated</text></g>
+<line class="a " x1="181" y1="334" x2="181" y2="384"/>
+<rect class="zone" x="20" y="350" width="342" height="262" rx="12"/><text class="th zl" x="31" y="372" text-anchor="start">IT side guard</text>
+<g class="code"><rect x="31" y="386" width="320" height="52" rx="8"/><text class="th" x="191.0" y="403.0" text-anchor="middle" dominant-baseline="central">rx.py</text><text class="ts" x="191.0" y="423.0" text-anchor="middle" dominant-baseline="central">Reassembles, routes, writes and delivers</text></g>
+<line class="a " x1="81" y1="438" x2="81" y2="464"/>
+<line class="a " x1="301" y1="438" x2="301" y2="464"/>
+<line class="a d" x1="191" y1="438" x2="191" y2="544"/>
+<g class="code"><rect x="31" y="466" width="150" height="52" rx="8"/><text class="th" x="106.0" y="483.0" text-anchor="middle" dominant-baseline="central">telemetry.py</text><text class="ts" x="106.0" y="503.0" text-anchor="middle" dominant-baseline="central">Check and rebuild</text></g>
+<g class="code"><rect x="201" y="466" width="150" height="52" rx="8"/><text class="th" x="276.0" y="483.0" text-anchor="middle" dominant-baseline="central">worker.py</text><text class="ts" x="276.0" y="503.0" text-anchor="middle" dominant-baseline="central">engine, sanitizers</text></g>
+<line class="a " x1="81" y1="518" x2="81" y2="544"/>
+<line class="a " x1="301" y1="518" x2="301" y2="544"/>
+<g class="data"><rect x="31" y="546" width="100" height="52" rx="8"/><text class="th" x="81.0" y="563.0" text-anchor="middle" dominant-baseline="central">buffer.db</text><text class="ts" x="81.0" y="583.0" text-anchor="middle" dominant-baseline="central">SQLite queue</text></g>
+<g class="data"><rect x="141" y="546" width="100" height="52" rx="8"/><text class="th" x="191.0" y="563.0" text-anchor="middle" dominant-baseline="central">Guard log</text><text class="ts" x="191.0" y="583.0" text-anchor="middle" dominant-baseline="central">data/idmz/</text></g>
+<g class="data"><rect x="251" y="546" width="100" height="52" rx="8"/><text class="th" x="301.0" y="563.0" text-anchor="middle" dominant-baseline="central">Files</text><text class="ts" x="301.0" y="583.0" text-anchor="middle" dominant-baseline="central">Outbox etc.</text></g>
+<rect class="zone" x="20" y="632" width="342" height="102" rx="12"/><text class="th zl" x="351" y="654" text-anchor="end">IT zone</text>
+<line class="a " x1="81" y1="598" x2="81" y2="668"/>
+<g class="sim"><rect x="31" y="670" width="150" height="52" rx="8"/><text class="th" x="106.0" y="687.0" text-anchor="middle" dominant-baseline="central">it_receiver.py</text><text class="ts" x="106.0" y="707.0" text-anchor="middle" dominant-baseline="central">HTTP 8088</text></g>
+<line class="a " x1="181" y1="696" x2="199" y2="696"/>
+<g class="data"><rect x="201" y="670" width="150" height="52" rx="8"/><text class="th" x="276.0" y="687.0" text-anchor="middle" dominant-baseline="central">telemetry.jsonl</text><text class="ts" x="276.0" y="707.0" text-anchor="middle" dominant-baseline="central">data/it/</text></g>
+<g class="plain"><rect x="20" y="756" width="342" height="56" rx="8"/><text class="th" x="191.0" y="775.0" text-anchor="middle" dominant-baseline="central">dashboard/app.py</text><text class="ts" x="191.0" y="795.0" text-anchor="middle" dominant-baseline="central">Demo viewer, reads all data folders</text></g>
+<g class="code"><rect x="20" y="828" width="108" height="44" rx="8"/><text class="th" x="74.0" y="841.0" text-anchor="middle" dominant-baseline="central">Teal</text><text class="ts" x="74.0" y="861.0" text-anchor="middle" dominant-baseline="central">Guard code</text></g>
+<g class="sim"><rect x="137" y="828" width="108" height="44" rx="8"/><text class="th" x="191.0" y="841.0" text-anchor="middle" dominant-baseline="central">Gray</text><text class="ts" x="191.0" y="861.0" text-anchor="middle" dominant-baseline="central">Simulators</text></g>
+<g class="data"><rect x="254" y="828" width="108" height="44" rx="8"/><text class="th" x="308.0" y="841.0" text-anchor="middle" dominant-baseline="central">Amber</text><text class="ts" x="308.0" y="861.0" text-anchor="middle" dominant-baseline="central">Stored data</text></g></svg>

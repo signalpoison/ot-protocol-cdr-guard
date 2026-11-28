@@ -50,6 +50,19 @@ flowchart LR
 
 The Modbus gate sits on the **OT side** because Modbus needs a request and a response, which cannot cross a one way link. It is not placed inline between a PLC and its HMI. In this demo, "released to IT" means written to the guard's `outbox` folder.
 
+### Application data flow
+
+How data moves between the scripts, from the OT sources to the IT receiver.
+
+<img src="docs/data-flow.svg" alt="Application data flow between the Python scripts" width="600">
+
+- **Collect:** `modbus.py` and `tx.py` take OT data and files. `diode.py` sends them one way.
+- **Control:** `rx.py` passes telemetry to `telemetry.py` and files to `worker.py`, which runs `engine.py` and `sanitizers.py` in a separate process.
+- **Deliver:** only telemetry reaches the IT receiver. Released files stay in the guard's `outbox` folder. Delivering them to IT users is not built.
+- `tx.py` runs the `modbus.py` gate inside its own process. The dashed lines are audit logging. `modbus.py` and `diode.py` also write to the OT log.
+- Not drawn: `scenarios.py` also sends test Modbus requests to the gate, writes one abnormal value straight to the simulated PLC, and uses `samples.py` to create the test files. `policy.py` (settings) and `audit.py` (logging) are shared helpers.
+- `run_local.py` starts the scripts in this order: simulators, `rx.py`, `tx.py`, the dashboard (with `--ui`), then `scenarios.py`.
+
 ### Where data is kept
 
 | Folder | Zone | Contents | Docker volume |
