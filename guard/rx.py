@@ -27,7 +27,7 @@ def folders() -> dict[str, Path]:
 
 def safe_name(name: str) -> str:
     base = name.replace("\\", "/").rsplit("/", 1)[-1]
-    base = re.sub(r"[^A-Za-z0-9._ \-]", "_", base).strip(". ")[-120:]
+    base = re.sub(r"[^A-Za-z0-9._ \-]", "_", base).strip(". ")[-120:].strip(". ")
     return base or "unnamed"
 
 

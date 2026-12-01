@@ -2,6 +2,7 @@
 
     python run_local.py            start the stack and play the scenario
     python run_local.py --ui       also start the dashboard on http://localhost:8501
+    python run_local.py --portal   interactive demo on http://localhost:8502 (you click the attacks)
 """
 import argparse
 import os
@@ -17,6 +18,7 @@ ROOT = Path(__file__).resolve().parent
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--ui", action="store_true", help="start the Streamlit dashboard")
+    parser.add_argument("--portal", action="store_true", help="start the interactive demo and wait for clicks")
     parser.add_argument("--keep", action="store_true", help="keep data from the previous run")
     args = parser.parse_args()
 
@@ -42,11 +44,16 @@ def main():
         if args.ui:
             start("-m", "streamlit", "run", "dashboard/app.py", "--server.headless=true",
                   "--server.address=127.0.0.1", "--browser.gatherUsageStats=false")
+        if args.portal:
+            start("-m", "portal.server")
         time.sleep(4)
         if any(p.poll() is not None for p in processes):
             sys.exit("A service failed to start. See data/services.log (is a port already in use?)")
-        subprocess.run([sys.executable, "-m", "sim.scenarios"], cwd=ROOT,
-                       env=dict(env, PLC_HOST="127.0.0.1"), check=True)
+        if args.portal:  # the presenter drives the story from the browser
+            print("\nOpen http://localhost:8502 and click the buttons.", flush=True)
+        else:
+            subprocess.run([sys.executable, "-m", "sim.scenarios"], cwd=ROOT,
+                           env=dict(env, PLC_HOST="127.0.0.1"), check=True)
         print("\nServices are still running. Press Ctrl+C to stop.", flush=True)
         while True:
             time.sleep(1)

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OT to IT: Data Diode and CDR Demo</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header>
+  <div>
+    <h1>OT to IT: Data Diode + CDR Proxy</h1>
+    <p>Proof of concept. The one way link is simulated in software. This demo screen sees both sides, which a real deployment would never allow.</p>
+  </div>
+  <ul class="counters">
+    <li><b id="c-delivered">0</b>values delivered</li>
+    <li class="bad"><b id="c-modbus_blocked">0</b>Modbus blocked</li>
+    <li class="bad"><b id="c-values_rejected">0</b>values rejected</li>
+    <li class="bad"><b id="c-files_blocked">0</b>files blocked</li>
+    <li class="good"><b id="c-files_released">0</b>files released</li>
+  </ul>
+</header>
+
+<main>
+  <section id="flow" aria-label="Live data flow">
+    <div class="zone ot">
+      <h2>OT ZONE</h2>
+      <div class="row">
+        <button class="box" id="n-plc" data-box="plc"><b>PLC</b><span>Modbus TCP</span><em id="rpm">waiting</em></button>
+        <button class="box" id="n-opcua" data-box="opcua"><b>OPC UA</b><span>Simulated server</span></button>
+        <button class="box" id="n-files" data-box="files"><b>FILES</b><span>OT drop folder</span></button>
+      </div>
+      <div class="row">
+        <button class="box wide teal" id="n-ot" data-box="otproxy"><b>OT SIDE PROXY</b><span>Protocol break. Read only gate. Sends one way.</span></button>
+        <button class="box small" id="n-otlog" data-box="otlog"><b>OT audit log</b><span>Stays in OT</span></button>
+      </div>
+    </div>
+    <button class="box diode" id="n-diode" data-box="diode"><b>&#9660; DATA DIODE</b><span>One way. Simulated in this demo.</span></button>
+    <div class="zone guard">
+      <h2>IT SIDE GUARD</h2>
+      <div class="box wide teal static" id="n-cdr">
+        <button class="plain" data-box="cdr"><b>CDR PROXY</b></button>
+        <div class="steps"><i id="s1">1. Inspect</i><i id="s2">2. Disarm</i><i id="s3">3. Reconstruct</i></div>
+        <span>Files rebuilt or blocked. Telemetry checked and rebuilt.</span>
+      </div>
+      <div class="row">
+        <button class="box green" id="n-outbox" data-box="outbox"><b>Released files</b><span>Guard outbox</span></button>
+        <button class="box red" id="n-quarantine" data-box="quarantine"><b>Quarantine</b><span>Held on the guard</span></button>
+        <button class="box small" id="n-guardlog" data-box="guardlog"><b>Guard audit log</b><span>Stays on the guard</span></button>
+      </div>
+    </div>
+    <div class="zone it">
+      <h2>IT ZONE</h2>
+      <button class="box wide" id="n-it" data-box="it"><b>IT receiver</b><span>Clean telemetry only</span><em id="latest">waiting</em></button>
+    </div>
+    <p id="banner" role="status">Pick an action. Click any box to see its rules and records.</p>
+  </section>
+
+  <aside>
+    <h3>Attack and test buttons</h3>
+    <p class="label">Modbus from an OT client</p>
+    <div class="buttons">
+      <button data-act="modbus/read" class="ok">Normal read</button>
+      <button data-act="modbus/write">Write command</button>
+      <button data-act="modbus/probe">Device probe</button>
+      <button data-act="modbus/range">Out of range read</button>
+      <button data-act="modbus/smuggle">Hidden bytes</button>
+      <button data-act="abnormal">Abnormal PLC value</button>
+    </div>
+    <p class="label">Files leaving OT</p>
+    <div class="buttons">
+      <button data-act="sample/csv">CSV with formula</button>
+      <button data-act="sample/pdf">PDF with script</button>
+      <button data-act="sample/bundle">ZIP with program</button>
+      <button data-act="sample/locked">Locked ZIP</button>
+      <button data-act="sample/bomb">ZIP bomb</button>
+      <button data-act="sample/traversal">Unsafe ZIP path</button>
+      <button data-act="sample/plc">Unapproved PLC file</button>
+    </div>
+    <label id="drop">
+      <input type="file" id="file">
+      <b>Upload your own test file</b>
+      <span>Click or drop here. Lab files only, never real client data.</span>
+    </label>
+
+    <h3>Result</h3>
+    <div id="result"><p class="muted">Nothing yet.</p></div>
+
+    <h3>Recent files</h3>
+    <ul id="recent"></ul>
+  </aside>
+</main>
+
+<div id="panel" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="panel-title">
+    <div class="sheet-head"><h3 id="panel-title"></h3><button id="close">Close</button></div>
+    <div id="panel-body"></div>
+  </div>
+</div>
+</body>
+</html>
