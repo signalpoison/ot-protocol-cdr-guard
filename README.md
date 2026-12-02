@@ -133,19 +133,23 @@ python3 -m venv .venv
 
 ### 4. Run
 
+Start the interactive demo (recommended). Use a current Chromium or Chrome browser.
+
 **Windows**
 
 ```powershell
-.venv\Scripts\python run_local.py --ui
+.venv\Scripts\python run_local.py --portal
 ```
 
-**macOS or Linux**
+**macOS or Linux (including Kali)**
 
 ```bash
-.venv/bin/python run_local.py --ui
+.venv/bin/python run_local.py --portal
 ```
 
-Open http://localhost:8501 for the dashboard.
+Open **http://localhost:8502** and click the buttons. Press Ctrl+C in the terminal to stop.
+
+Optional: the Streamlit dashboard runs on a different port. Replace `--portal` with `--ui` and open http://localhost:8501.
 
 | Command option | What it does |
 |---|---|
@@ -181,7 +185,7 @@ docker compose down
 | `A service failed to start` | Read `data/services.log`. Usually a port is already in use, often by an earlier run. Stop it and try again |
 | `py` or `python3` is not found | Install Python 3.11 or later and open a new terminal |
 | `No module named ...` | Run the install command again and start the demo with the `.venv` Python shown above |
-| Dashboard does not load | Wait a few seconds, refresh, and confirm you used `--ui` |
+| Dashboard does not load | Confirm you used `--ui` and open port 8501. The interactive portal uses `--portal` and port 8502 |
 | Dashboard page stays blank | Use a current browser. Streamlit supports only recent browser versions |
 
 ## What the guard enforces
@@ -208,7 +212,7 @@ All limits live in `config/policy.yaml`.
 For a click through demo, use the interactive portal above. The steps below use the dashboard.
 
 1. Show the architecture and say clearly that the link is simulated and that one computer does not isolate the zones.
-2. Start the demo with `--ui` (see Install and run). The terminal shows reads allowed and writes blocked.
+2. Start the demo with `--portal` or `--ui` (see Install and run). The terminal shows reads allowed and writes blocked.
 3. Dashboard, **Telemetry** tab: clean values arriving on the IT side.
 4. **Security events** tab: blocked function codes and the rejected value of 9999.
 5. **Files** tab: compare `03_shift_bundle.zip`. Show the neutralised formulas, the removed executable and that `-15.2` is unchanged.

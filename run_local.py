@@ -1,8 +1,8 @@
 """Start the whole demo on one machine (Windows, macOS or Linux). No Docker needed.
 
     python run_local.py            start the stack and play the scenario
+    python run_local.py --portal   interactive demo on http://localhost:8502 (recommended)
     python run_local.py --ui       also start the dashboard on http://localhost:8501
-    python run_local.py --portal   interactive demo on http://localhost:8502 (you click the attacks)
 """
 import argparse
 import os
