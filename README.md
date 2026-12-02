@@ -13,10 +13,10 @@ A proof of concept showing two controls at an OT to IT boundary: **protocol brea
 Click an attack and watch where it is blocked, rejected or released.
 
 ```bash
-python run_local.py --portal
+.venv/bin/python run_local.py --portal      # Windows: .venv\Scripts\python run_local.py --portal
 ```
 
-Open http://localhost:8502. Use the Python from your `.venv` (see Install and run).
+Open http://localhost:8502 in a current Chromium or Chrome browser. Install first (see Install and run).
 
 - **Buttons** send a normal Modbus read, blocked requests, an abnormal PLC value and seven sample files.
 - **Live flow** shows each result moving through the guard. The animation illustrates the path. The verdicts come from the guard's own replies, receipts and audit logs.
@@ -82,7 +82,7 @@ How data moves between the scripts, from the OT sources to the IT receiver.
 - **Deliver:** only telemetry reaches the IT receiver. Released files stay in the guard's `outbox` folder. Delivering them to IT users is not built.
 - `tx.py` runs the `modbus.py` gate inside its own process. The dashed lines are audit logging. `modbus.py` and `diode.py` also write to the OT log.
 - Not drawn: `scenarios.py` also sends test Modbus requests to the gate, writes one abnormal value straight to the simulated PLC, and uses `samples.py` to create the test files. `policy.py` (settings) and `audit.py` (logging) are shared helpers.
-- `run_local.py` starts the scripts in this order: simulators, `rx.py`, `tx.py`, the dashboard (with `--ui`), then `scenarios.py`.
+- `run_local.py` starts the scripts in this order: simulators, `rx.py`, `tx.py`, the dashboard (with `--ui`), then `scenarios.py`. With `--portal` it starts the portal instead of `scenarios.py` and waits for your clicks.
 
 ### Where data is kept
 
@@ -99,7 +99,7 @@ How data moves between the scripts, from the OT sources to the IT receiver.
 
 ## Install and run the demo
 
-Tested on **Linux**. The Windows and macOS commands are provided but **not yet tested**.
+Tested on **Linux** (102 automated tests pass, and the portal was driven end to end in Chromium). The Windows, macOS, Docker and Firefox paths are **not yet tested**.
 
 ### 1. What you need
 
@@ -160,13 +160,17 @@ Optional: the Streamlit dashboard runs on a different port. Replace `--portal` w
 
 ### 5. What you should see
 
+**With `--portal`:** open http://localhost:8502, click **Normal read**, then the attack and sample file buttons. Each result card shows allowed, blocked, rejected or released, and **Compare before and after** shows a file's changes.
+
+**Without `--portal`** (scripted run in the terminal):
+
 1. Modbus reads marked `allowed`
 2. Writes and probes marked `BLOCKED`
 3. An abnormal value written directly to the simulated PLC
 4. Sample files `01` to `07` dropped on the OT side
 5. `Scenario complete`, then `Services are still running`
 
-In the dashboard, review the **Files: before and after**, **Telemetry** and **Security events** tabs. Press **Ctrl+C** in the terminal to stop everything.
+With `--ui`, review the **Files: before and after**, **Telemetry** and **Security events** tabs. Press **Ctrl+C** in the terminal to stop everything.
 
 ### Docker (optional)
 
@@ -186,7 +190,9 @@ docker compose down
 | `py` or `python3` is not found | Install Python 3.11 or later and open a new terminal |
 | `No module named ...` | Run the install command again and start the demo with the `.venv` Python shown above |
 | Dashboard does not load | Confirm you used `--ui` and open port 8501. The interactive portal uses `--portal` and port 8502 |
-| Dashboard page stays blank | Use a current browser. Streamlit supports only recent browser versions |
+| Dashboard page stays blank | Use a current Chromium, Chrome or Edge. Streamlit supports only recent browser versions, and an old Firefox ESR can show a blank page |
+| Portal does not load | Open http://localhost:8502, not 8501. Start with `--portal` and keep the terminal open |
+| `.venv\Scripts\python` not found on Linux or macOS | Use `.venv/bin/python` |
 
 ## What the guard enforces
 
@@ -209,7 +215,7 @@ All limits live in `config/policy.yaml`.
 
 ## Client demo script (about 10 minutes)
 
-For a click through demo, use the interactive portal above. The steps below use the dashboard.
+For a click through demo, use the interactive portal above: click **Normal read**, **Write command**, **Abnormal PLC value**, then the sample file buttons. The steps below use the dashboard.
 
 1. Show the architecture and say clearly that the link is simulated and that one computer does not isolate the zones.
 2. Start the demo with `--portal` or `--ui` (see Install and run). The terminal shows reads allowed and writes blocked.
